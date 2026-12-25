@@ -21,13 +21,15 @@ def _runs(text: str, base: str = REG) -> str:
     out = []
     for font, t in inline(text, base):
         props = {BOLD: "<w:b/>", ITAL: "<w:i/>", MONO: '<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/>'}.get(font, "")
-        out.append(f'<w:r>{f"<w:rPr>{props}</w:rPr>" if props else ""}<w:t xml:space="preserve">{_clean(t)}</w:t></w:r>')
+        style = f"<w:rPr>{props}</w:rPr>" if props else ""
+        out.append(f'<w:r>{style}<w:t xml:space="preserve">{_clean(t)}</w:t></w:r>')
     return "".join(out)
 
 
 def _p(inner: str, style: str = "", extra: str = "") -> str:
     props = (f'<w:pStyle w:val="{style}"/>' if style else "") + extra
-    return f'<w:p>{f"<w:pPr>{props}</w:pPr>" if props else ""}{inner}</w:p>'
+    head = f"<w:pPr>{props}</w:pPr>" if props else ""
+    return f"<w:p>{head}{inner}</w:p>"
 
 
 def _table(rows, width: int) -> str:
@@ -50,7 +52,8 @@ def _table(rows, width: int) -> str:
 
 
 def _style(sid, name, ppr="", rpr="", based="Normal", kind="paragraph", default=False):
-    return (f'<w:style w:type="{kind}"{" w:default=\"1\"" if default else ""} w:styleId="{sid}"><w:name w:val="{name}"/>'
+    first = ' w:default="1"' if default else ""
+    return (f'<w:style w:type="{kind}"{first} w:styleId="{sid}"><w:name w:val="{name}"/>'
             + (f'<w:basedOn w:val="{based}"/>' if based else "") + '<w:qFormat/>' + (f"<w:pPr>{ppr}</w:pPr>" if ppr else "") + (f"<w:rPr>{rpr}</w:rPr>" if rpr else "") + "</w:style>")
 
 
@@ -71,8 +74,9 @@ def _styles(font: str) -> str:
 def _numbering(lists: int) -> str:
     def level(i, bullet):
         pos = f'<w:pPr><w:ind w:left="{360 + 360 * i}" w:hanging="360"/></w:pPr>'
-        return (f'<w:lvl w:ilvl="{i}"><w:start w:val="1"/><w:numFmt w:val="{"bullet" if bullet else "decimal"}"/>'
-                f'<w:lvlText w:val="{"•" if bullet else f"%{i + 1}."}"/><w:lvlJc w:val="left"/>{pos}</w:lvl>')
+        fmt, mark = ("bullet", "•") if bullet else ("decimal", f"%{i + 1}.")
+        return (f'<w:lvl w:ilvl="{i}"><w:start w:val="1"/><w:numFmt w:val="{fmt}"/>'
+                f'<w:lvlText w:val="{mark}"/><w:lvlJc w:val="left"/>{pos}</w:lvl>')
     body = "".join(f'<w:abstractNum w:abstractNumId="{a}"><w:multiLevelType w:val="hybridMultilevel"/>' + "".join(level(i, a == 0) for i in range(9)) + "</w:abstractNum>" for a in (0, 1))
     nums = '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>' + "".join(
         f'<w:num w:numId="{n}"><w:abstractNumId w:val="1"/>' + "".join(f'<w:lvlOverride w:ilvl="{i}"><w:startOverride w:val="1"/></w:lvlOverride>' for i in range(9)) + "</w:num>" for n in range(2, 2 + lists))
