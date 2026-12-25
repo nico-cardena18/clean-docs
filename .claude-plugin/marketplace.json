@@ -1,0 +1,5 @@
+{
+  "name": "clean-docs",
+  "owner": {"name": "Nico Cardena", "url": "https://github.com/nico-cardena18"},
+  "plugins": [{"name": "clean-docs", "description": "Turn plain writing into a clean PDF and a document Google Docs can edit.", "source": "./", "category": "productivity"}]
+}

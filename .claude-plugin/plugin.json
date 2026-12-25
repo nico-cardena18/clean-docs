@@ -1,0 +1,9 @@
+{
+  "name": "clean-docs",
+  "description": "Turn plain writing into a clean PDF and a document Google Docs can edit.",
+  "version": "0.1.0",
+  "author": {"name": "Nico Cardena", "url": "https://github.com/nico-cardena18"},
+  "repository": "https://github.com/nico-cardena18/clean-docs",
+  "license": "MIT",
+  "keywords": ["pdf", "docx", "google-docs", "markdown"]
+}
